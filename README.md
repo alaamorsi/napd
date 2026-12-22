@@ -2,6 +2,14 @@
 
 A medical chat app where patients can ask doctors questions without revealing who they are. Built with Flutter and Firebase, with an Arabic interface.
 
+<p>
+  <img src="docs/screenshots/home.webp" width="240" alt="Home screen with the highest-rated doctors">
+  <img src="docs/screenshots/search.webp" width="240" alt="Searching for a doctor">
+  <img src="docs/screenshots/chat.webp" width="240" alt="A patient chatting with a doctor">
+</p>
+
+*Shown with sample data.*
+
 ## Features
 
 **For patients**

@@ -7,6 +7,9 @@ class AdSliderController {
   final List<String> ads;
   final List<String> adsImages;
 
+  /// Off while the user asks the system for reduced motion.
+  bool autoScroll = true;
+
   Timer? _timer;
 
   AdSliderController({required this.ads, required this.adsImages}) {
@@ -15,6 +18,7 @@ class AdSliderController {
 
   void _startAutoScroll() {
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      if (!autoScroll || !pageController.hasClients) return;
       int next = (currentIndex.value + 1) % ads.length;
       currentIndex.value = next;
 

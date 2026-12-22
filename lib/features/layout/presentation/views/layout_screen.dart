@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:nabd/core/widgets/app_logo.dart';
+import 'package:nabd/core/widgets/tab_header.dart';
+import 'package:nabd/features/home/presentation/views/screens/home_screen.dart';
+import 'package:nabd/features/layout/presentation/views/widgets/build_bottom_nav.dart';
 
-import '../../../../core/colors/constant_colors.dart';
-import '../../../../core/widgets/default_home_appbar.dart';
 import '../view_models/cubit.dart';
 import '../view_models/states.dart';
-
 
 class LayoutScreen extends StatelessWidget {
   const LayoutScreen({super.key});
@@ -15,35 +18,37 @@ class LayoutScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => LayoutCubit(),
       child: BlocConsumer<LayoutCubit, LayoutState>(
-          listener: (context, state) {},
-          builder: (context, state) {
-            final cubit = LayoutCubit.of(context);
-            return Scaffold(
+        listener: (context, state) {},
+        builder: (context, state) {
+          final cubit = LayoutCubit.of(context);
+          final screen = cubit.screens[cubit.currentIndex];
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: Scaffold(
               resizeToAvoidBottomInset: false,
-              backgroundColor: Colors.white,
-              appBar: DefaultAppbar(
+              body: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    TabHeader(
                       title: cubit.listAppBars[cubit.currentIndex]['title'],
-                      canBack: false,
+                      trailing:
+                          screen is HomeScreen ? AppLogo(height: 44.r) : null,
                     ),
-              body: cubit.screens[cubit.currentIndex],
-              bottomNavigationBar: BottomNavigationBar(
-                type: BottomNavigationBarType.fixed,
-                backgroundColor: Colors.white,
-                elevation: 10.0,
-                selectedItemColor: ConstantColors.primaryColor,
-                unselectedItemColor: Colors.black38,
-                items: List.generate(
-                  cubit.items.length,
-                  (index) => BottomNavigationBarItem(
-                    icon: cubit.icons[index],
-                    label: cubit.items[index],
-                  ),
+                    Expanded(child: screen),
+                  ],
                 ),
+              ),
+              bottomNavigationBar: BuildBottomNav(
+                labels: cubit.items,
+                icons: cubit.icons,
                 currentIndex: cubit.currentIndex,
                 onTap: cubit.changeNavBar,
               ),
-            );
-          }),
+            ),
+          );
+        },
+      ),
     );
   }
 }

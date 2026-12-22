@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../../core/styles/constant_styles.dart';
+import 'package:nabd/core/colors/constant_colors.dart';
+import 'package:nabd/core/styles/constant_styles.dart';
 
 class BuildTextformfield extends StatelessWidget {
+  final String label;
   final String title;
   final IconData prefixIcon;
   final IconData? suffixIcon;
@@ -11,62 +12,61 @@ class BuildTextformfield extends StatelessWidget {
   final bool? isPassword;
   final void Function()? suffixFunction;
   final TextEditingController controller;
-  const BuildTextformfield(
-      {super.key,
-      required this.title,
-      required this.prefixIcon,
-      required this.validator,
-      this.isPassword,
-      this.suffixFunction,
-      this.suffixIcon, required this.controller});
+  final TextInputType? keyboardType;
+  const BuildTextformfield({
+    super.key,
+    required this.label,
+    required this.title,
+    required this.prefixIcon,
+    required this.validator,
+    required this.controller,
+    this.isPassword,
+    this.suffixFunction,
+    this.suffixIcon,
+    this.keyboardType,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      validator: validator,
-      style: ConstantStyles.subtitle.copyWith(color: Colors.black),
-      cursorColor: Colors.black,
-      obscureText: isPassword ?? false,
-      decoration: InputDecoration(
-        hintText: title,
-        prefixIcon: Icon(
-          prefixIcon,
-          size: 25.0.r,
-          color: Colors.grey,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: ConstantStyles.label.copyWith(color: ConstantColors.ink),
         ),
-        suffixIcon: suffixIcon != null
-            ? IconButton(
-                onPressed: suffixFunction,
-                icon: Icon(
-                  suffixIcon,
-                  size: 25.0.r,
-                  color: Colors.grey,
-                ),
-              )
-            : null,
-        hintStyle: ConstantStyles.subtitle.copyWith(color: Colors.grey),
-        filled: true,
-        fillColor: const Color(0xffF9FAFB),
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 15.0.h),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15.0.r),
-          borderSide: BorderSide(width: 2.0.w, color: Colors.grey.shade300),
+        SizedBox(height: 8.r),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          keyboardType: keyboardType,
+          style: ConstantStyles.text,
+          obscureText: isPassword ?? false,
+          decoration: InputDecoration(
+            hintText: title,
+            prefixIcon: Icon(
+              prefixIcon,
+              size: 22.r,
+              color: ConstantColors.link,
+            ),
+            suffixIcon:
+                suffixIcon != null
+                    ? IconButton(
+                      onPressed: suffixFunction,
+                      tooltip:
+                          isPassword ?? false
+                              ? 'إظهار كلمة المرور'
+                              : 'إخفاء كلمة المرور',
+                      icon: Icon(
+                        suffixIcon,
+                        size: 22.r,
+                        color: ConstantColors.muted,
+                      ),
+                    )
+                    : null,
+          ),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15.0.r),
-          borderSide: BorderSide(width: 2.0.w, color: Colors.grey.shade300),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15.0.r),
-          borderSide: BorderSide(width: 2.0.w, color: Colors.red),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15.0.r),
-          borderSide: BorderSide(width: 2.0.w, color: Colors.red),
-        ),
-      ),
+      ],
     );
   }
 }

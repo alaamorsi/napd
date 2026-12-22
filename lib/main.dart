@@ -3,10 +3,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:nabd/core/service/notification_services.dart';
+import 'package:nabd/core/styles/constant_theme.dart';
 import 'package:nabd/core/utls/app_navigator.dart';
 import 'package:nabd/core/variables/constant_variables.dart';
 import 'package:nabd/features/authorization/data/models/user_model.dart';
@@ -77,6 +79,11 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           navigatorKey: AppNavigator.navigatorKey,
           debugShowCheckedModeBanner: false,
+          theme: ConstantTheme.light,
+          // Arabic is the only language, which also makes the app right-to-left.
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: firstScreen,
         );
       },

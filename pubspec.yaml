@@ -57,6 +57,9 @@ dependencies:
   flutter_local_notifications:
   http:
   googleapis_auth:
+  google_fonts: ^6.3.3
+  flutter_localizations:
+    sdk: flutter
 dev_dependencies:
   flutter_test:
     sdk: flutter

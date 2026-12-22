@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:nabd/core/colors/constant_colors.dart';
 import 'package:nabd/core/styles/constant_styles.dart';
+import 'package:nabd/core/utls/app_motion.dart';
 import 'package:nabd/features/chats/presentation/view_models/cubit.dart';
 
+/// Message composer. The send button wakes up once there is text to send.
 class BuildChatTextField extends StatefulWidget {
   final String receiverId;
   final String name;
   final int imageUrl;
-  const BuildChatTextField({super.key, required this.receiverId, required this.name, required this.imageUrl});
+  const BuildChatTextField({
+    super.key,
+    required this.receiverId,
+    required this.name,
+    required this.imageUrl,
+  });
 
   @override
   State<BuildChatTextField> createState() => _BuildChatTextFieldState();
@@ -19,110 +26,91 @@ class _BuildChatTextFieldState extends State<BuildChatTextField> {
   final TextEditingController messageController = TextEditingController();
 
   @override
+  void dispose() {
+    messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final chatCubit = ChatCubit.of(context);
+    final isReduced = AppMotion.isReduced(context);
+    String message = messageController.text.trim();
+    messageController.clear();
+    setState(() {
+      isTyping = false;
+    });
+    await chatCubit.sendMessage(
+      widget.receiverId,
+      message,
+      widget.name,
+      widget.imageUrl,
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => AppMotion.scrollToEnd(
+        chatCubit.scrollController,
+        300,
+        isReduced: isReduced,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Positioned(
-      bottom: 0.0.h,
-      left: 0.0.w,
-      right: 0.0.w,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 5.0.h),
-        decoration: const BoxDecoration(color: Colors.white),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Container(
-                constraints: BoxConstraints(
-                  maxHeight: 120.0.h,
-                  minHeight: 40.0.h,
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10.0.w,
-                  vertical: 5.0.h,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(width: 1.0.w, color: Colors.black),
-                  borderRadius: BorderRadius.circular(10.0.r),
-                ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16.r, 6.r, 16.r, 12.r),
+        child: Container(
+          constraints: BoxConstraints(maxHeight: 140.r),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 4, 4),
+          decoration: BoxDecoration(
+            color: ConstantColors.surface,
+            border: Border.all(color: ConstantColors.hairline),
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
                 child: TextFormField(
-                  onChanged: (String? value) {
-                    if (value!.trim().isNotEmpty) {
-                      setState(() {
-                        isTyping = true;
-                      });
-                    } else {
-                      setState(() {
-                        isTyping = false;
-                      });
-                    }
+                  onChanged: (String value) {
+                    setState(() {
+                      isTyping = value.trim().isNotEmpty;
+                    });
                   },
                   controller: messageController,
-                  // textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
                   autocorrect: true,
                   textInputAction: TextInputAction.newline,
                   keyboardType: TextInputType.multiline,
                   maxLines: null,
                   minLines: 1,
-                  cursorColor: ConstantColors.primaryColor,
-                  style: ConstantStyles.subtitle,
+                  style: ConstantStyles.text,
                   decoration: InputDecoration(
                     hintText: 'اكتب رسالتك هنا',
-                    hintStyle: ConstantStyles.body,
+                    filled: false,
                     border: InputBorder.none,
-                    isCollapsed: false,
-                    contentPadding: EdgeInsets.zero,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12.r),
                   ),
                 ),
               ),
-            ),
-            isTyping
-                ? Row(
-                  children: [
-                    SizedBox(width: 10.0.w),
-                    Container(
-                      width: 50.0.w,
-                      height: 50.0.w,
-                      decoration: const BoxDecoration(
-                        color: ConstantColors.primaryColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        onPressed: () async {
-                          final chatCubit = ChatCubit.of(context);
-                          String message = messageController.text.trim();
-                          messageController.clear();
-                          setState(() {
-                            isTyping = false;
-                          });
-                          await chatCubit.sendMessage(
-                            widget.receiverId,
-                            message,
-                            widget.name,
-                            widget.imageUrl,
-                          );
-
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (chatCubit.scrollController.hasClients) {
-                              chatCubit.scrollController.animateTo(
-                                chatCubit
-                                    .scrollController
-                                    .position
-                                    .maxScrollExtent,
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeOut,
-                              );
-                            }
-                          });
-                        },
-                        icon: const Icon(Icons.send, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                )
-                : Container(),
-          ],
+              const SizedBox(width: 8),
+              IconButton.filled(
+                onPressed: isTyping ? _send : null,
+                tooltip: 'إرسال',
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(48),
+                  backgroundColor: ConstantColors.ink,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: ConstantColors.secondaryColor,
+                  disabledForegroundColor: ConstantColors.link,
+                ),
+                icon: const Icon(Icons.arrow_upward_rounded, size: 24),
+              ),
+            ],
+          ),
         ),
       ),
     );

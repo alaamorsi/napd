@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:nabd/core/colors/constant_colors.dart';
-import 'package:nabd/core/styles/constant_styles.dart';
+import 'package:nabd/core/styles/constant_dimens.dart';
 import 'package:nabd/core/utls/cache_helper.dart';
+import 'package:nabd/core/widgets/app_empty_state.dart';
 import 'package:nabd/features/chats/presentation/view_models/cubit.dart';
 import 'package:nabd/features/chats/presentation/view_models/states.dart';
-import '../widgets/build_search_formfield.dart';
+
 import '../widgets/build_chat_item.dart';
+import '../widgets/build_search_formfield.dart';
 
 class ChatsScreen extends StatelessWidget {
   const ChatsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isGuest = CacheHelper.getData(key: 'userName') == 'Guest';
     return BlocProvider(
       create:
           (BuildContext context) =>
-              CacheHelper.getData(key: 'userName') == 'Guest'
+              isGuest
                   ? (ChatCubit()..getDoctors())
                   : (ChatCubit()..getClients()),
       child: BlocConsumer<ChatCubit, ChatStates>(
@@ -27,81 +29,60 @@ class ChatsScreen extends StatelessWidget {
           return Column(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15.0.w),
+                padding: EdgeInsets.fromLTRB(
+                  ConstantDimens.page,
+                  0,
+                  ConstantDimens.page,
+                  8.r,
+                ),
                 child: BuildSearchFormField(hintText: 'بحث', chatCubit: cubit),
               ),
-              SizedBox(height: 10.0.h),
-              (state is GetClientsIdLoadingState ||
-                      state is GetDoctorsIdLoadingState ||
-                      state is SearchDoctorsLoadingState || state is SearchClientsLoadingState)
-                  ? Expanded(
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: ConstantColors.primaryColor,
-                      ),
-                    ),
-                  )
-                  : (CacheHelper.getData(
-                        key: 'userName',
-                      ).toString().contains('Guest')
-                      ? cubit.doctors.isEmpty
-                      : cubit.clients.isEmpty)
-                  ? Expanded(
-                    child: Center(
-                      child: Text('لا يوجد رسائل', style: ConstantStyles.body),
-                    ),
-                  )
-                  : Expanded(
-                    child: ListView.builder(
-                      physics: const BouncingScrollPhysics(),
-                      shrinkWrap: true,
-                      itemExtent: 80.0.h,
-                      padding: EdgeInsets.zero,
-                      itemBuilder:
-                          (context, index) => BuildChatItem(
-                            name:
-                                CacheHelper.getData(
-                                      key: 'userName',
-                                    ).toString().contains('Guest')
-                                    ? ChatCubit.of(context).doctors[index].name
-                                    : ChatCubit.of(
-                                      context,
-                                    ).clients[index]['name'],
-                            specialty:
-                                CacheHelper.getData(
-                                      key: 'userName',
-                                    ).toString().contains('Guest')
-                                    ? ChatCubit.of(
-                                      context,
-                                    ).doctors[index].specialty
-                                    : '',
-                            receiverId:
-                                CacheHelper.getData(
-                                      key: 'userName',
-                                    ).toString().contains('Guest')
-                                    ? cubit.doctors[index].uId
-                                    : ChatCubit.of(
-                                      context,
-                                    ).clients[index]['uId'],
-                            imageUrl:
-                                CacheHelper.getData(
-                                      key: 'userName',
-                                    ).toString().contains('Guest')
-                                    ? ChatCubit.of(context).doctors[index].image
-                                    : 3,
-                          ),
-                      itemCount:
-                          CacheHelper.getData(
-                                key: 'userName',
-                              ).toString().contains('Guest')
-                              ? cubit.doctors.length
-                              : cubit.clients.length,
-                    ),
-                  ),
+              Expanded(child: _chats(cubit, state, isGuest)),
             ],
           );
         },
       ),
+    );
+  }
+
+  Widget _chats(ChatCubit cubit, ChatStates state, bool isGuest) {
+    if (state is GetClientsIdLoadingState ||
+        state is GetDoctorsIdLoadingState ||
+        state is SearchDoctorsLoadingState ||
+        state is SearchClientsLoadingState) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final count = isGuest ? cubit.doctors.length : cubit.clients.length;
+    if (count == 0) {
+      return const AppEmptyState(
+        icon: Icons.forum_outlined,
+        message: 'لا يوجد رسائل',
+      );
+    }
+    return ListView.separated(
+      padding: EdgeInsets.only(bottom: 16.r),
+      itemCount: count,
+      separatorBuilder:
+          (context, index) =>
+              Divider(indent: 94.r, endIndent: ConstantDimens.page),
+      itemBuilder: (context, index) {
+        if (isGuest) {
+          final doctor = cubit.doctors[index];
+          return BuildChatItem(
+            name: doctor.name,
+            specialty: doctor.specialty,
+            receiverId: doctor.uId,
+            imageUrl: doctor.image,
+          );
+        }
+        final client = cubit.clients[index];
+        return BuildChatItem(
+          name: client['name'],
+          specialty: '',
+          receiverId: client['uId'],
+          imageUrl: 3,
+        );
+      },
     );
   }
 }

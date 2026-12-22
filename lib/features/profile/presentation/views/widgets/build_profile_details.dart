@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:nabd/core/colors/constant_colors.dart';
+import 'package:nabd/core/styles/constant_styles.dart';
+import 'package:nabd/core/widgets/app_card.dart';
 import 'package:nabd/features/authorization/data/models/user_model.dart';
 import 'package:nabd/features/profile/presentation/view_models/cubit.dart';
 import 'package:nabd/features/profile/presentation/view_models/states.dart';
 import 'package:nabd/features/profile/presentation/views/widgets/build_profile_image.dart';
-import '../../../../../core/styles/constant_styles.dart';
 
 class BuildProfileDetails extends StatelessWidget {
   final UserModel model;
@@ -18,66 +20,74 @@ class BuildProfileDetails extends StatelessWidget {
       builder: (context, state) {
         return Column(
           children: [
-            BuildProfileImage(),
-            SizedBox(height: 20.0.h),
+            const BuildProfileImage(),
+            SizedBox(height: 16.r),
             Text(
               'د. ${model.name}',
-              style: ConstantStyles.subtitle.copyWith(color: Colors.white),
+              style: ConstantStyles.display,
+              textAlign: TextAlign.center,
             ),
-            SizedBox(height: 20.0.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Column(
+            SizedBox(height: 20.r),
+            AppCard(
+              padding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 18.r),
+              child: IntrinsicHeight(
+                child: Row(
                   children: [
-                    Icon(Icons.star, size: 24.0.r, color: Colors.white),
-                    SizedBox(height: 7.0.h),
-                    Text(
-                      'معدل التقييم',
-                      style: ConstantStyles.subtitle.copyWith(
-                        color: Colors.white,
+                    Expanded(
+                      child: _Fact(
+                        icon: Icons.star_rounded,
+                        iconColor: ConstantColors.rating,
+                        label: 'معدل التقييم',
+                        value:
+                            double.tryParse(model.rating)?.toStringAsFixed(1) ??
+                            model.rating,
                       ),
                     ),
-                    SizedBox(height: 5.0.h),
-                    Text(
-                      model.rating,
-                      style: ConstantStyles.subtitle.copyWith(
-                        color: Colors.white,
+                    const VerticalDivider(),
+                    Expanded(
+                      child: _Fact(
+                        icon: Icons.medical_services_outlined,
+                        iconColor: ConstantColors.link,
+                        label: 'التخصص',
+                        value: model.specialty,
                       ),
                     ),
                   ],
                 ),
-                SizedBox(width: 30.0.w),
-                Container(width: 1.0.w, height: 50.0.h, color: Colors.white),
-                SizedBox(width: 30.0.w),
-                Column(
-                  children: [
-                    Icon(
-                      Icons.medical_services,
-                      size: 24.0.r,
-                      color: Colors.white,
-                    ),
-                    SizedBox(height: 7.0.h),
-                    Text(
-                      'التخصص',
-                      style: ConstantStyles.subtitle.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 5.0.h),
-                    Text(
-                      model.specialty,
-                      style: ConstantStyles.subtitle.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  const _Fact({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, size: 24.r, color: iconColor),
+        SizedBox(height: 6.r),
+        Text(
+          value,
+          style: ConstantStyles.subtitle,
+          textAlign: TextAlign.center,
+        ),
+        Text(label, style: ConstantStyles.label, textAlign: TextAlign.center),
+      ],
     );
   }
 }

@@ -1,90 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:nabd/core/variables/constant_variables.dart';
+import 'package:nabd/core/styles/constant_styles.dart';
+import 'package:nabd/core/widgets/app_card.dart';
+import 'package:nabd/core/widgets/doctor_photo.dart';
+import 'package:nabd/core/widgets/rating_badge.dart';
 import 'package:nabd/features/authorization/data/models/user_model.dart';
-import '../../../../../core/colors/constant_colors.dart';
-import '../../../../../core/styles/constant_styles.dart';
+
 import '../screens/doctor_details_screen.dart';
 
+/// Portrait card. The photo takes whatever height the text leaves.
 class BuildDocCard extends StatelessWidget {
   final UserModel doctorModel;
   const BuildDocCard({super.key, required this.doctorModel});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DoctorDetailsScreen(doctorModel: doctorModel),
-          ),
-        );
-      },
-      child: Container(
-        width: 0.40.sw,
-        height: 180.h,
-        padding: EdgeInsets.all(10.0.w),
-        margin: EdgeInsets.only(right: 10.0.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: ConstantColors.primaryColor, width: 1.0.w),
-          borderRadius: BorderRadius.circular(10.0.r),
-        ),
+    return SizedBox(
+      width: 148.r,
+      child: AppCard(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) => DoctorDetailsScreen(doctorModel: doctorModel),
+            ),
+          );
+        },
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 75.w,
-              height: 75.w,
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                shape: BoxShape.circle,
-                image: DecorationImage(
-                  image:
-                      doctorModel.image != 3
-                          ? AssetImage(
-                            ConstantVariables.profileimagesList[doctorModel
-                                .image],
-                          )
-                          : AssetImage(ConstantVariables.profileimagesList[0]),
-                  fit: BoxFit.contain,
-                ),
-              ),
+            Expanded(
+              child: DoctorPhoto(image: doctorModel.image, topSpace: 14.r),
             ),
-            SizedBox(height: 10.0.h),
-            Flexible(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Text(
-                  'د. ${doctorModel.name}',
-                  style: ConstantStyles.subtitle,
-                ),
-              ),
-            ),
-            SizedBox(height: 5.0.h),
-            Text(doctorModel.specialty, style: ConstantStyles.body),
-            SizedBox(height: 10.0.h),
-            Container(
-              decoration: BoxDecoration(
-                color: ConstantColors.secondaryColor,
-                borderRadius: BorderRadius.circular(5.0.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            Padding(
+              padding: EdgeInsets.fromLTRB(12.r, 10.r, 12.r, 12.r),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.star,
-                    color: ConstantColors.primaryColor,
-                    size: 20.0.r,
-                  ),
-                  SizedBox(width: 5.0.h),
                   Text(
-                    doctorModel.rating,
-                    style: ConstantStyles.body.copyWith(
-                      color: ConstantColors.primaryColor,
-                    ),
+                    'د. ${doctorModel.name}',
+                    style: ConstantStyles.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          doctorModel.specialty,
+                          style: ConstantStyles.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      SizedBox(width: 8.r),
+                      RatingBadge(rating: doctorModel.rating, isFramed: false),
+                    ],
                   ),
                 ],
               ),

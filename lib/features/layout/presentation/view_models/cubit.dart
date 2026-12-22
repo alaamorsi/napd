@@ -28,23 +28,23 @@ class LayoutCubit extends Cubit<LayoutState> {
     final isGuest = CacheHelper.getData(key: 'userName') == 'doctor';
 
     if (isGuest) {
-      items = ['الرسائل', 'الاعدادات'];
+      items = ['الرسائل', 'الإعدادات'];
       icons = [
-        Icon(Icons.chat, size: 24.0.r),
-        Icon(Icons.settings, size: 24.0.r),
+        Icon(Icons.forum_outlined, size: 24.0.r),
+        Icon(Icons.settings_outlined, size: 24.0.r),
       ];
       screens = [const ChatsScreen(), const SettingsScreen()];
       listAppBars = [
         {'title': 'الرسائل', 'icon': null},
-        {'title': 'اعدادات', 'icon': null},
+        {'title': 'الإعدادات', 'icon': null},
       ];
     } else {
-      items = ['الصفحة الرئيسية', 'البحث', 'الرسائل', 'الاعدادات'];
+      items = ['الرئيسية', 'البحث', 'الرسائل', 'الإعدادات'];
       icons = [
-        Icon(Icons.home, size: 24.0.r),
-        Icon(Icons.search, size: 24.0.r),
-        Icon(Icons.chat, size: 24.0.r),
-        Icon(Icons.settings, size: 24.0.r),
+        Icon(Icons.home_outlined, size: 24.0.r),
+        Icon(Icons.search_rounded, size: 24.0.r),
+        Icon(Icons.forum_outlined, size: 24.0.r),
+        Icon(Icons.settings_outlined, size: 24.0.r),
       ];
       screens = [
         const HomeScreen(),
@@ -58,11 +58,11 @@ class LayoutCubit extends Cubit<LayoutState> {
           'icon': Icons.notifications,
         },
         {
-          'title': 'ابحث عن الطبيب\nالذي تريد ان يساعدك',
+          'title': 'ابحث عن الطبيب\nالذي تريد أن يساعدك',
           'icon': Icons.notifications,
         },
         {'title': 'الرسائل', 'icon': null},
-        {'title': 'اعدادات', 'icon': null},
+        {'title': 'الإعدادات', 'icon': null},
       ];
     }
   }

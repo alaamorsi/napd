@@ -1,137 +1,92 @@
-import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:nabd/core/colors/constant_colors.dart';
+import 'package:nabd/core/utls/app_motion.dart';
 import 'package:nabd/core/variables/constant_variables.dart';
+import 'package:nabd/core/widgets/app_button.dart';
+import 'package:nabd/core/widgets/app_dialog.dart';
+import 'package:nabd/core/widgets/doctor_photo.dart';
 import 'package:nabd/features/profile/presentation/view_models/cubit.dart';
 import 'package:nabd/features/profile/presentation/view_models/states.dart';
 
-import '../../../../../core/colors/constant_colors.dart';
-import '../../../../../core/styles/constant_styles.dart';
-
+/// Picks one of the ready-made photos. [ProfileCubit] saves it, and
+/// `BuildProfileImage` closes this dialog when that succeeds.
 class BuildProfileImageEditDialog extends StatelessWidget {
   const BuildProfileImageEditDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ProfileCubit, ProfileStates>(
-      listener: (context, state) async {
-        if (state is ProfileUpdateUserDataSuccessState) {
-          Navigator.pop(context);
-          Future.delayed(Duration(seconds: 1));
-          ProfileCubit.of(context).getUserData();
-          await ProfileCubit.of(context).getUserData();
-          Flushbar(
-                title: 'تحديث الصورة الشخصية',
-                message: 'تم تحديث الصورة بنجاح',
-                backgroundColor: Colors.green,
-                duration: Duration(seconds: 3),
-                flushbarPosition: FlushbarPosition.TOP,
-                margin: EdgeInsets.all(8),
-                borderRadius: BorderRadius.circular(8),
-                icon: Icon(Icons.error, color: Colors.white),
-              ).show(context);
-        } else if (state is ProfileUpdateUserDataErrorState) {
-          Flushbar(
-                title: 'تحديث الصورة الشخصية',
-                message: 'فشل تحديث الصورة',
-                backgroundColor: Colors.red,
-                duration: Duration(seconds: 3),
-                flushbarPosition: FlushbarPosition.TOP,
-                margin: EdgeInsets.all(8),
-                borderRadius: BorderRadius.circular(8),
-                icon: Icon(Icons.error, color: Colors.white),
-              ).show(context);
-        }
-      },
+    return BlocBuilder<ProfileCubit, ProfileStates>(
       builder: (context, state) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.0.r),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            height: 0.4.sh,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 10.0.w,
-                vertical: 20.0.h,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20.0.r),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(': اختر الصورة', style: ConstantStyles.title),
-                  SizedBox(height: 20.0.h),
-                  Expanded(
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder:
-                          (context, index) => InkWell(
-                            onTap: () {
-                              ProfileCubit.of(context).selectImageMethod(index);
-                            },
-                            child: CircleAvatar(
-                              radius:
-                                  ProfileCubit.of(context).selectImage == index
-                                      ? 47.5.r
-                                      : 37.5.r,
-                              backgroundColor: ConstantColors.primaryColor,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 100),
-                                width: 75.0.h,
-                                height: 75.0.h,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: ConstantColors.secondaryColor,
-                                  image: DecorationImage(
-                                    image: AssetImage(
-                                      ConstantVariables.profileimagesList[index],
-                                    ),
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      separatorBuilder:
-                          (context, index) => SizedBox(width: 10.0.w),
-                      itemCount: 3,
-                    ),
-                  ),
-                  SizedBox(height: 20.0.h),
-                  ElevatedButton(
-                    onPressed: () async {
-                      await ProfileCubit.of(context).updateUserData(
-                        image: ProfileCubit.of(context).selectImage,
-                      );
-                    },
-                    style: ButtonStyle(
-                      fixedSize: WidgetStatePropertyAll(Size(120.0.w, 40.0.h)),
-                      backgroundColor: const WidgetStatePropertyAll(
-                        ConstantColors.primaryColor,
-                      ),
-                    ),
-                    child:
-                        state is ProfileUpdateUserDataLoadinState
-                            ? CircularProgressIndicator(color: Colors.white)
-                            : Text(
-                              'تأكيد',
-                              style: ConstantStyles.title.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                  ),
-                ],
-              ),
+        final cubit = ProfileCubit.of(context);
+        return AppDialog(
+          title: 'اختر الصورة',
+          actions: [
+            AppButton(
+              label: 'تأكيد',
+              isLoading: state is ProfileUpdateUserDataLoadinState,
+              onPressed: () async {
+                await cubit.updateUserData(image: cubit.selectImage);
+              },
             ),
+          ],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (
+                var i = 0;
+                i < ConstantVariables.profileimagesList.length;
+                i++
+              )
+                _PhotoOption(
+                  image: i,
+                  isSelected: cubit.selectImage == i,
+                  onTap: () => cubit.selectImageMethod(i),
+                ),
+            ],
           ),
         );
       },
+    );
+  }
+}
+
+class _PhotoOption extends StatelessWidget {
+  final int image;
+  final bool isSelected;
+  final VoidCallback onTap;
+  const _PhotoOption({
+    required this.image,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: 'الصورة ${image + 1}',
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, 150),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              width: 3,
+              color:
+                  isSelected
+                      ? ConstantColors.primaryColor
+                      : ConstantColors.surface,
+            ),
+          ),
+          child: PersonAvatar(image: image, size: 70.r),
+        ),
+      ),
     );
   }
 }

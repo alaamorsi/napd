@@ -5,6 +5,7 @@ A medical chat app where patients can ask doctors questions without revealing wh
 <p>
   <img src="docs/screenshots/home.webp" width="240" alt="Home screen with the highest-rated doctors">
   <img src="docs/screenshots/search.webp" width="240" alt="Searching for a doctor">
+  <img src="docs/screenshots/details.webp" width="240" alt="Doctor details with rating and bio">
   <img src="docs/screenshots/chat.webp" width="240" alt="A patient chatting with a doctor">
 </p>
 
@@ -23,7 +24,7 @@ A medical chat app where patients can ask doctors questions without revealing wh
 - Create a profile with a specialty and a short bio
 - See and answer patient conversations in one place
 
-Both sides get push notifications for new messages.
+Both sides get push notifications for new messages. The whole interface runs right to left, with one design system for every screen and dialog.
 
 ## Built with
 
@@ -33,7 +34,7 @@ Both sides get push notifications for new messages.
 | State management | Bloc / Cubit |
 | Backend | Firebase Authentication, Cloud Firestore, Cloud Messaging |
 | Local storage | Hive, Shared Preferences |
-| UI | flutter_screenutil, skeletonizer |
+| UI | flutter_screenutil, google_fonts (IBM Plex Sans Arabic), skeletonizer |
 
 ## How it works
 
@@ -60,7 +61,7 @@ lib/
 
 ## Run it locally
 
-You need a Flutter version that includes Dart 3.7.2 or later, and your own Firebase project.
+You need a Flutter version that includes Dart 3.10.0 or later, and your own Firebase project.
 
 1. Clone the project and install the packages:
 
@@ -72,7 +73,7 @@ You need a Flutter version that includes Dart 3.7.2 or later, and your own Fireb
 
 2. Run `flutterfire configure` to connect your Firebase project. Turn on Authentication (Anonymous, Email/Password and Google) and Cloud Firestore.
 3. Push notifications use a service account key that is not in this repository. Without it, remove the `assets/notification_key/` line from `pubspec.yaml` so the app can build. Chat still works, but notifications are not sent.
-4. Run the app with `flutter run`.
+4. Run the app with `flutter run`, or the widget tests with `flutter test`.
 
 > **Known limitation:** the app sends notifications itself, using that key. A production version should send them from a server, such as Cloud Functions, so the key never ships inside the app.
 

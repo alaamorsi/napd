@@ -1,29 +1,73 @@
-🎉 إطلاق تطبيق نبض - Pulse
-تطبيق طبي ذكي يهدف إلى تسهيل التواصل بين المرضى والأطباء بطريقة آمنة، سرّية، وسريعة.
+# Pulse (نبض)
 
-🩺 مميزات تطبيق نبض:
-🔹 تواصل مباشر بين المريض والطبيب عبر دردشة نصية سرّية، دون كشف هوية المريض.
-🔹 حرية للطبيب في الرد أو تقديم المساعدة أو النصيحة.
-🔹 تسجيل فوري وسهل للمريض كضيف (Guest) باستخدام معرّف الجهاز (Device ID)، بدون الحاجة لإنشاء حساب.
-🔹 تسجيل مبسّط للأطباء مع إمكانية إدارة المحادثات.
-🔹 نظام تقييم يتيح للمرضى تقييم الأطباء، ويُعرض الأطباء الأعلى تقييماً في الصفحة الرئيسية.
+A medical chat app where patients can ask doctors questions without revealing who they are. Built with Flutter and Firebase, with an Arabic interface.
 
-🛠️ التقنيات المستخدمة:
+## Features
 
-Flutter + Dart
+**For patients**
+- Start as a guest, with no account or personal details. Doctors see only a visitor number.
+- Browse doctors rated 4 stars or higher on the home screen
+- Search for doctors by name, specialty or rating
+- Chat in real time and rate the doctor
 
-Firebase (Authentication – Firestore – Messaging)
+**For doctors**
+- Sign up with email or Google, with email verification and password reset
+- Create a profile with a specialty and a short bio
+- See and answer patient conversations in one place
 
-Hive للتخزين المحلي
+Both sides get push notifications for new messages.
 
-Clean Architecture – MVVM
+## Built with
 
-State Management: Bloc & Cubit
+| Area | Tools |
+| :-- | :-- |
+| App | Flutter, Dart |
+| State management | Bloc / Cubit |
+| Backend | Firebase Authentication, Cloud Firestore, Cloud Messaging |
+| Local storage | Hive, Shared Preferences |
+| UI | flutter_screenutil, skeletonizer |
 
-Push Notifications
+## How it works
 
-استخدام العديد من الحزم الخارجية المفيدة
+- **Guest sign-in** uses Firebase anonymous authentication and links the guest to the device, so a returning patient gets the same profile back.
+- **Chat** listens to a Firestore stream, so new messages appear without refreshing.
+- **Ratings** are a weighted average in which newer reviewers count slightly more. Each patient has one rating per doctor and can change it.
 
-💡 تم تطوير هذا المشروع بشغف لتقديم حل رقمي فعال يُسهم في تحسين تجربة التواصل في المجال الطبي.
+The code is organized by feature. Most features separate data from presentation, following MVVM with Cubits as the view models:
 
-💬 يسعدني قراءة آرائكم ومقترحاتكم، وأرحب بأي فرص تعاون مستقبلية!
+```
+lib/
+├── core/            # Colors, styles, services and shared widgets
+└── features/
+    ├── authorization/
+    ├── chats/
+    │   ├── data/            # Models and Firebase calls
+    │   └── presentation/    # Cubits, screens and widgets
+    ├── home/
+    ├── layout/
+    ├── profile/
+    ├── search/
+    └── settings/
+```
+
+## Run it locally
+
+You need a Flutter version that includes Dart 3.7.2 or later, and your own Firebase project.
+
+1. Clone the project and install the packages:
+
+   ```bash
+   git clone https://github.com/alaamorsi/napd.git
+   cd napd
+   flutter pub get
+   ```
+
+2. Run `flutterfire configure` to connect your Firebase project. Turn on Authentication (Anonymous, Email/Password and Google) and Cloud Firestore.
+3. Push notifications use a service account key that is not in this repository. Without it, remove the `assets/notification_key/` line from `pubspec.yaml` so the app can build. Chat still works, but notifications are not sent.
+4. Run the app with `flutter run`.
+
+> **Known limitation:** the app sends notifications itself, using that key. A production version should send them from a server, such as Cloud Functions, so the key never ships inside the app.
+
+## Author
+
+**Alaa Morsy Fathy**, Flutter Developer · [GitHub](https://github.com/alaamorsi) · [LinkedIn](https://www.linkedin.com/in/alaa-morsy-fathy)
